@@ -225,6 +225,13 @@ body {
   border-radius: 1px;
 }
 
+.diamond.checked::after {
+  content: "";
+  position: absolute;
+  inset: 0.7mm;
+  background: #456aa2;
+}
+
 .check {
   border-radius: 50%;
 }
@@ -294,6 +301,34 @@ body {
   overflow: hidden;
 }
 
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4mm;
+  color: #fff;
+  z-index: 1;
+}
+
+.photo-status {
+  align-self: flex-start;
+  padding: 0.8mm 2.2mm;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(14, 28, 42, 0.55);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.photo-caption {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
 .photo-placeholder::before {
   width: 28mm;
   top: 13mm;
@@ -337,6 +372,8 @@ body {
   min-height: 6mm;
   border-bottom: 1px dotted #666;
   padding-bottom: 1mm;
+  display: flex;
+  align-items: flex-end;
 }
 
 .detail-line.empty {

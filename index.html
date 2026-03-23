@@ -19,7 +19,7 @@
           <p>ใบแจ้งซ่อม-สร้าง</p>
           <h2>(Maintenance Requesition Sheet)</h2>
         </div>
-        <div class="doc-no">MT No. <span class="fill-line short"></span></div>
+        <div class="doc-no">MT No. <span class="fill-line short" id="job-no"></span></div>
       </header>
 
       <section class="top-meta">
@@ -30,20 +30,20 @@
             <label><span class="check"></span> งานซ่อมสร้าง Hanger</label>
           </div>
           <div class="status-box">
-            <div class="status-item"><span class="diamond"></span> สร้าง</div>
-            <div class="status-item"><span class="diamond"></span> ซ่อม</div>
-            <div class="status-item"><span class="diamond"></span> รื้อทำ</div>
+            <div class="status-item"><span class="diamond" id="characteristic-create"></span> สร้าง</div>
+            <div class="status-item"><span class="diamond" id="characteristic-order"></span> สั่งทำ</div>
+            <div class="status-item"><span class="diamond" id="characteristic-repair"></span> ซ่อม</div>
           </div>
         </div>
 
         <div class="meta-row">
-          <div class="field-group grow"><span class="field-label">ผู้ส่งซ่อม/สร้าง</span><span class="fill-line"></span></div>
-          <div class="field-group grow"><span class="field-label">แผนก</span><span class="fill-line"></span></div>
+          <div class="field-group grow"><span class="field-label">ผู้ส่งซ่อม/สร้าง</span><span class="fill-line" id="requester-name"></span></div>
+          <div class="field-group grow"><span class="field-label">แผนก</span><span class="fill-line" id="department-name"></span></div>
         </div>
 
         <div class="meta-row">
-          <div class="field-group grow"><span class="field-label">วันที่ส่งซ่อม/สร้าง</span><span class="fill-line"></span></div>
-          <div class="field-group grow"><span class="field-label">กำหนดงานให้เสร็จภายใน วันที่</span><span class="fill-line"></span></div>
+          <div class="field-group grow"><span class="field-label">วันที่ส่งซ่อม/สร้าง</span><span class="fill-line" id="created-at"></span></div>
+          <div class="field-group grow"><span class="field-label">กำหนดงานให้เสร็จภายใน วันที่</span><span class="fill-line" id="due-date"></span></div>
         </div>
       </section>
 
@@ -57,16 +57,20 @@
           <div class="panel-title">ภาพประกอบ</div>
           <div class="photo-area">
             <div class="photo-placeholder">
+              <div class="photo-overlay">
+                <div class="photo-status" id="status-label">กำลังโหลดข้อมูล</div>
+                <div class="photo-caption" id="photo-caption">Repair request preview</div>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="details-panel">
-          <p class="detail-line"></p>
-          <p class="detail-line"></p>
-          <p class="detail-line"></p>
-          <p class="detail-line empty"></p>
-          <p class="detail-line empty"></p>
+          <p class="detail-line" id="detail-title"></p>
+          <p class="detail-line" id="detail-description"></p>
+          <p class="detail-line" id="detail-location"></p>
+          <p class="detail-line" id="detail-priority"></p>
+          <p class="detail-line" id="detail-meta"></p>
 
           <div class="approval-strip">
             <div class="approval-card sign-card wide decision-layout">
@@ -194,6 +198,111 @@
       </footer>
     </section>
   </div>
+
+  <script>
+    const API_URL = "http://26.99.205.41:9000/drugs/repair-requests?limit=1&offset=0";
+    const AUTH_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQ4LCJ1c2VybmFtZSI6ImFkbWluIiwiaWF0IjoxNzc0Mjc4NzIwLCJleHAiOjE3NzQyODU5MjB9.J1aP9upr7EESclbC4Es17KpGNBGB-sDTdDNnDLpr_2g";
+
+    function setText(id, value, fallback = "-") {
+      const element = document.getElementById(id);
+
+      if (!element) {
+        return;
+      }
+
+      element.textContent = value ?? fallback;
+    }
+
+    function formatDate(value) {
+      if (!value) {
+        return "-";
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+
+      return new Intl.DateTimeFormat("th-TH", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function setCharacteristic(characteristicId) {
+      const characteristicMap = {
+        1: "characteristic-create",
+        2: "characteristic-order",
+        3: "characteristic-repair"
+      };
+
+      ["characteristic-create", "characteristic-order", "characteristic-repair"].forEach((id) => {
+        const element = document.getElementById(id);
+
+        if (element) {
+          element.classList.remove("checked");
+        }
+      });
+
+      const selectedId = characteristicMap[Number(characteristicId)];
+      const selectedElement = selectedId ? document.getElementById(selectedId) : null;
+
+      if (selectedElement) {
+        selectedElement.classList.add("checked");
+      }
+    }
+
+    function renderRepairRequest(request) {
+      setText("job-no", request.job_no);
+      setText("requester-name", request.username);
+      setText("department-name", request.department_name);
+      setText("created-at", formatDate(request.created_at));
+      setText("due-date", formatDate(request.due_date || request.required_date));
+      setCharacteristic(request.characteristic_id);
+
+      setText("status-label", request.status_label || request.current_status);
+      setText("photo-caption", request.title || "Repair request");
+
+      setText("detail-description", `รายละเอียด: ${request.description || "-"}`);
+    }
+
+    async function loadRepairRequest() {
+      try {
+        const response = await fetch(API_URL, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${AUTH_TOKEN}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const payload = await response.json();
+        const request = payload.items && payload.items[0];
+
+        if (!request) {
+          throw new Error("No repair request data returned");
+        }
+
+        renderRepairRequest(request);
+      } catch (error) {
+        console.error("Failed to load repair request", error);
+        setText("status-label", "โหลดข้อมูลไม่สำเร็จ");
+        setText("photo-caption", error.message);
+        setText("detail-title", "ไม่สามารถดึงข้อมูลจาก API ได้");
+        setText("detail-description", "ตรวจสอบ token, การเชื่อมต่อเครือข่าย และการตั้งค่า CORS ของ API");
+        setText("detail-location", "-");
+        setText("detail-priority", "-");
+        setText("detail-meta", "-");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadRepairRequest);
+  </script>
 </body>
 
 </html>
