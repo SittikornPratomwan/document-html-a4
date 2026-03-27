@@ -561,6 +561,24 @@ body {
   gap: 1.5mm;
 }
 
+.procurement-field {
+  margin-bottom: 0.5mm;
+}
+
+.procurement-text {
+  min-height: 27mm;
+  padding: 0 1mm;
+  white-space: pre-wrap;
+  line-height: 5.1mm;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 4.2mm,
+    #8c8c8c 4.2mm,
+    #8c8c8c 4.35mm
+  );
+}
+
 .line-block {
   height: 5mm;
   border-bottom: 1px solid #8c8c8c;

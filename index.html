@@ -126,12 +126,8 @@
       <section class="boxed-section dashed large">
         <div class="section-title">Procurement</div>
         <div class="note-lines">
-          <div class="field-group full"><span class="field-label">รายละเอียดการสั่งซื้อของ</span><span class="fill-line"></span></div>
-          <div class="line-block"></div>
-          <div class="line-block"></div>
-          <div class="line-block"></div>
-          <div class="line-block"></div>
-          <div class="line-block"></div>
+          <div class="field-group full procurement-field"><span class="field-label">รายละเอียดการสั่งซื้อของ</span></div>
+          <div class="procurement-text" id="procurement-detail"></div>
         </div>
 
         <div class="approval-table">
@@ -201,7 +197,7 @@
 
   <script>
     const API_URL = "http://26.99.205.41:9000/drugs/repair-requests?limit=1&offset=0";
-    const AUTH_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQ4LCJ1c2VybmFtZSI6ImFkbWluIiwiaWF0IjoxNzc0Mjc4NzIwLCJleHAiOjE3NzQyODU5MjB9.J1aP9upr7EESclbC4Es17KpGNBGB-sDTdDNnDLpr_2g";
+    const AUTH_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsInVzZXJuYW1lIjoidGFjayIsImlhdCI6MTc3NDYyOTU3NiwiZXhwIjoxNzc0NjM2Nzc2fQ.R6S-2LYeBtIb0f6BZfvd_6cSuT1Q1a-Ilwej8vos_Io";
 
     function setText(id, value, fallback = "-") {
       const element = document.getElementById(id);
@@ -264,6 +260,7 @@
 
       setText("status-label", request.status_label || request.current_status);
       setText("photo-caption", request.title || "Repair request");
+      setText("procurement-detail", request.prText);
 
       setText("detail-description", `รายละเอียด: ${request.description || "-"}`);
     }
@@ -298,6 +295,7 @@
         setText("detail-location", "-");
         setText("detail-priority", "-");
         setText("detail-meta", "-");
+        setText("procurement-detail", "-");
       }
     }
 
